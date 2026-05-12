@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: viewmain
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:application --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true          # Render auto-generates a secure value
+      - key: BOT_TOKEN
+        sync: false                  # You set this in Render dashboard
+      - key: ADMIN_CHAT_ID
+        sync: false                  # You set this in Render dashboard
+      - key: ADMIN_PASSWORD
+        sync: false                  # Optional: override default admin123
+      - key: RENDER_EXTERNAL_URL
+        fromService:
+          name: viewmain
+          type: web
+          property: host             # Auto-injects your app URL for self-ping
+    healthCheckPath: /ping
+    autoDeploy: true                 # Redeploy on every push to main branch
